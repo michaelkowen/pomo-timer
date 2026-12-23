@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="focus">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pomo — Focus & Work Tracker</title>
+  <meta name="description" content="Simple offline-first Pomodoro timer that tracks your focus work time on phone and desktop." />
+  <meta name="theme-color" content="#FBF9F6" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pomo" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+            <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2.2" opacity="0.28"/>
+            <path d="M12 5a8 8 0 1 1-6.93 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 13V9.5M12 13l2.6 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M12 2.5v2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Pomo</span>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <button class="nav-pill is-active" data-nav="timer" type="button">Timer</button>
+        <button class="nav-pill" data-nav="stats" type="button">Stats</button>
+        <button class="nav-pill" data-nav="settings" type="button">Settings</button>
+      </nav>
+
+      <!-- Live Today Focus Summary Pill -->
+      <button class="today-pill" id="btn-today-pill" type="button" title="View work stats">
+        <span class="today-dot" aria-hidden="true"></span>
+        <span class="today-pill-label">Today</span>
+        <strong id="header-today-time">0m</strong>
+      </button>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- TIMER VIEW -->
+      <section class="view is-active" id="view-timer" aria-label="Pomodoro Timer">
+        <div class="timer-stage">
+          <!-- Mode Switcher -->
+          <div class="mode-switcher" role="tablist" aria-label="Timer mode">
+            <button class="mode-tab is-active" role="tab" aria-selected="true" data-mode-btn="focus" type="button">Focus</button>
+            <button class="mode-tab" role="tab" aria-selected="false" data-mode-btn="shortBreak" type="button">Short Break</button>
+            <button class="mode-tab" role="tab" aria-selected="false" data-mode-btn="longBreak" type="button">Long Break</button>
+          </div>
+
+          <!-- Dial -->
+          <div class="dial-wrapper">
+            <svg class="dial-svg" viewBox="0 0 300 300" aria-hidden="true">
+              <g class="dial-ticks" id="dial-ticks"></g>
+              <circle class="dial-track" cx="150" cy="150" r="122" />
+              <circle class="dial-progress" id="dial-progress" cx="150" cy="150" r="122" />
+            </svg>
+
+            <div class="dial-center">
+              <span class="dial-status" id="dial-status">READY TO FOCUS</span>
+              <div class="dial-time" id="dial-time" aria-live="off">25:00</div>
+              <div class="cycle-dots" id="cycle-dots" aria-label="Pomodoro cycle progress"></div>
+            </div>
+          </div>
+
+          <!-- Optional Task Input -->
+          <div class="task-box">
+            <div class="task-input-wrap">
+              <svg class="task-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <input
+                type="text"
+                id="task-label-input"
+                class="task-input"
+                placeholder="What are you working on? (optional)"
+                maxlength="80"
+                autocomplete="off"
+                enterkeyhint="done"
+              />
+              <button class="task-clear" id="btn-task-clear" type="button" aria-label="Clear task label" hidden>&times;</button>
+            </div>
+            <div class="recent-chips" id="recent-chips" hidden></div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="controls-row">
+            <button class="icon-btn" id="btn-reset" type="button" aria-label="Reset timer" title="Reset (R)">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 4v4.7h4.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button class="primary-btn" id="btn-toggle" type="button" aria-label="Start timer">
+              <span class="primary-btn-icon" id="btn-toggle-icon" aria-hidden="true"></span>
+              <span id="btn-toggle-label">Start Focus</span>
+            </button>
+
+            <button class="icon-btn" id="btn-skip" type="button" aria-label="Skip to next phase" title="Skip phase">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+                <path d="M6 6.5l8.5 5.5L6 17.5V6.5z" fill="currentColor"/>
+                <path d="M17.5 6.5v11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Contextual Finish Early & Log Button -->
+          <div class="early-log-slot">
+            <button class="early-log-btn" id="btn-log-early" type="button" hidden>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="btn-log-early-text">Finish &amp; Log</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS & WORK LOG VIEW -->
+      <section class="view" id="view-stats" aria-label="Work Statistics and History">
+        <div class="page-stack">
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <article class="card kpi-card kpi-today">
+              <div class="kpi-top">
+                <span class="kpi-label">Today</span>
+                <span class="kpi-sub" id="stat-today-count">0 sessions</span>
+              </div>
+              <div class="kpi-value" id="stat-today-time">0m</div>
+              <div class="goal-wrap" id="stat-goal-wrap">
+                <div class="goal-bar">
+                  <div class="goal-fill" id="stat-goal-fill" style="width: 0%"></div>
+                </div>
+                <span class="goal-text" id="stat-goal-text">0% of 2h goal</span>
+              </div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Last 7 Days</span>
+              </div>
+              <div class="kpi-value" id="stat-week-time">0m</div>
+              <div class="kpi-foot" id="stat-week-count">0 sessions</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Streak</span>
+              </div>
+              <div class="kpi-value" id="stat-streak">0d</div>
+              <div class="kpi-foot" id="stat-streak-note">Start today</div>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">All Time</span>
+              </div>
+              <div class="kpi-value" id="stat-all-time">0m</div>
+              <div class="kpi-foot" id="stat-all-count">0 sessions</div>
+            </article>
+          </div>
+
+          <!-- 7-Day Activity Bar Chart -->
+          <article class="card chart-card">
+            <div class="card-header">
+              <h2>Last 7 Days</h2>
+              <span class="chart-selected-label" id="chart-selected-label">Today · 0m</span>
+            </div>
+            <div class="chart-area" id="chart-bars" role="list" aria-label="Daily focus time for the last 7 days"></div>
+          </article>
+
+          <!-- Work Session History -->
+          <section class="history-section">
+            <div class="section-header">
+              <h2>Work Log</h2>
+              <button class="subtle-btn" id="btn-manual-log" type="button">+ Log Time</button>
+            </div>
+            <div id="session-log-list" class="session-groups"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings" aria-label="Settings">
+        <div class="page-stack">
+          <!-- Durations -->
+          <article class="card settings-card">
+            <h2 class="settings-title">Timer Durations</h2>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Focus session</span>
+                <span class="setting-desc">Minutes per work block</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-step="focusMinutes" data-delta="-5" type="button" aria-label="Decrease focus minutes">&minus;</button>
+                <span class="step-val" id="val-focusMinutes">25m</span>
+                <button class="step-btn" data-step="focusMinutes" data-delta="5" type="button" aria-label="Increase focus minutes">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Short break</span>
+                <span class="setting-desc">Quick reset between blocks</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-step="shortBreakMinutes" data-delta="-1" type="button" aria-label="Decrease short break">&minus;</button>
+                <span class="step-val" id="val-shortBreakMinutes">5m</span>
+                <button class="step-btn" data-step="shortBreakMinutes" data-delta="1" type="button" aria-label="Increase short break">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Long break</span>
+                <span class="setting-desc">Longer rest after a full cycle</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-step="longBreakMinutes" data-delta="-5" type="button" aria-label="Decrease long break">&minus;</button>
+                <span class="step-val" id="val-longBreakMinutes">15m</span>
+                <button class="step-btn" data-step="longBreakMinutes" data-delta="5" type="button" aria-label="Increase long break">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Long break every</span>
+                <span class="setting-desc">Focus sessions per cycle</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-step="longBreakInterval" data-delta="-1" type="button" aria-label="Decrease cycle length">&minus;</button>
+                <span class="step-val" id="val-longBreakInterval">4</span>
+                <button class="step-btn" data-step="longBreakInterval" data-delta="1" type="button" aria-label="Increase cycle length">+</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-name">Daily focus goal</span>
+                <span class="setting-desc">Set to Off to hide goal bar</span>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" data-step="dailyGoalMinutes" data-delta="-15" type="button" aria-label="Decrease daily goal">&minus;</button>
+                <span class="step-val" id="val-dailyGoalMinutes">2h</span>
+                <button class="step-btn" data-step="dailyGoalMinutes" data-delta="15" type="button" aria-label="Increase daily goal">+</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Behavior & Alerts -->
+          <article class="card settings-card">
+            <h2 class="settings-title">Flow &amp; Alerts</h2>
+
+            <label class="setting-row toggle-row">
+              <div class="setting-info">
+                <span class="setting-name">Auto-start breaks</span>
+                <span class="setting-desc">Begin break automatically after focus</span>
+              </div>
+              <input type="checkbox" class="switch" id="toggle-autoStartBreaks" />
+            </label>
+
+            <label class="setting-row toggle-row">
+              <div class="setting-info">
+                <span class="setting-name">Auto-start focus</span>
+                <span class="setting-desc">Begin next focus session after break</span>
+              </div>
+              <input type="checkbox" class="switch" id="toggle-autoStartFocus" />
+            </label>
+
+            <label class="setting-row toggle-row">
+              <div class="setting-info">
+                <span class="setting-name">Keep screen awake</span>
+                <span class="setting-desc" id="wakelock-desc">Prevent dimming while timer runs</span>
+              </div>
+              <input type="checkbox" class="switch" id="toggle-wakeLockEnabled" />
+            </label>
+
+            <div class="setting-row toggle-row">
+              <div class="setting-info">
+                <span class="setting-name">Completion chime</span>
+                <span class="setting-desc">Soft bell when a session ends</span>
+              </div>
+              <div class="row-actions">
+                <button class="tiny-btn" id="btn-test-sound" type="button">Test</button>
+                <input type="checkbox" class="switch" id="toggle-soundEnabled" aria-label="Completion chime" />
+              </div>
+            </div>
+
+            <label class="setting-row toggle-row">
+              <div class="setting-info">
+                <span class="setting-name">Notifications</span>
+                <span class="setting-desc" id="notif-desc">Alert when app is in background</span>
+              </div>
+              <input type="checkbox" class="switch" id="toggle-notificationsEnabled" />
+            </label>
+          </article>
+
+          <!-- Appearance -->
+          <article class="card settings-card">
+            <h2 class="settings-title">Appearance</h2>
+            <div class="theme-picker" role="radiogroup" aria-label="Color theme">
+              <button class="theme-opt" data-theme-opt="system" type="button">System</button>
+              <button class="theme-opt" data-theme-opt="light" type="button">Light</button>
+              <button class="theme-opt" data-theme-opt="dark" type="button">Dark</button>
+            </div>
+          </article>
+
+          <!-- Local Data & Sync-Ready Backup -->
+          <article class="card settings-card">
+            <h2 class="settings-title">Data &amp; Backup</h2>
+            <p class="settings-note">
+              All work history is stored locally on this device. Export JSON to back up or import &amp; merge across phone and desktop without duplicates.
+            </p>
+            <div class="data-actions">
+              <button class="outline-btn" id="btn-export-json" type="button">Export JSON</button>
+              <button class="outline-btn" id="btn-import-json" type="button">Import &amp; Merge</button>
+              <button class="outline-btn" id="btn-export-csv" type="button">Export CSV</button>
+              <button class="outline-btn danger-btn" id="btn-clear-data" type="button">Clear History</button>
+            </div>
+            <input type="file" id="import-file-input" accept="application/json,.json" hidden />
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="bottom-tab is-active" data-nav="timer" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M12 13V9M12 13l2.8 1.6M9.5 2.5h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>Timer</span>
+      </button>
+      <button class="bottom-tab" data-nav="stats" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <path d="M5 19V11M12 19V6M19 19v-8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+        <span>Stats</span>
+      </button>
+      <button class="bottom-tab" data-nav="settings" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Modal / Bottom Sheet -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <h3 class="modal-title" id="modal-title">Log Work Session</h3>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

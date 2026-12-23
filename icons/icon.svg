@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E3593E"/>
+      <stop offset="100%" stop-color="#C83E25"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Subtle dial ring -->
+  <circle cx="256" cy="272" r="154" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="26"/>
+  <!-- 25-minute progress arc (~72% of ring) -->
+  <circle cx="256" cy="272" r="154" fill="none" stroke="#FFFDF9" stroke-width="26" stroke-linecap="round"
+          stroke-dasharray="680 968" transform="rotate(-90 256 272)"/>
+  <!-- Top leaf / timer stem accent -->
+  <rect x="242" y="72" width="28" height="44" rx="14" fill="#FFFDF9"/>
+  <path d="M276 86 C308 66, 336 74, 344 94 C320 108, 294 106, 276 86 Z" fill="#A6E3C5"/>
+  <!-- Dial center hand -->
+  <circle cx="256" cy="272" r="18" fill="#FFFDF9"/>
+  <line x1="256" y1="272" x2="256" y2="178" stroke="#FFFDF9" stroke-width="18" stroke-linecap="round"/>
+  <line x1="256" y1="272" x2="318" y2="306" stroke="rgba(255,253,249,0.75)" stroke-width="14" stroke-linecap="round"/>
+</svg>
